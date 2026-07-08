@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World Builder — 3D World Generator</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app">
+        <div id="sidebar">
+            <div class="logo">
+                <h1>WORLD<span class="accent">BUILDER</span></h1>
+                <p class="tagline">Generate 3D Worlds from Images &amp; Text</p>
+            </div>
+
+            <div class="tabs">
+                <button type="button" class="tab active" data-tab="image">Image to 3D</button>
+                <button type="button" class="tab" data-tab="text">Text to 3D</button>
+                <button type="button" class="tab" data-tab="settings">API</button>
+            </div>
+
+            <div id="image-panel" class="panel active">
+                <div class="upload-zone" id="upload-zone">
+                    <div class="upload-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                    </div>
+                    <p>Drop an image here or click to upload</p>
+                    <span class="upload-hint">Supports JPG, PNG, WebP</span>
+                    <input type="file" id="image-input" accept="image/*" hidden>
+                </div>
+                <div id="image-preview" class="hidden">
+                    <img id="preview-img" src="" alt="Preview">
+                    <button type="button" id="remove-image" class="btn-icon" title="Remove image">&times;</button>
+                </div>
+
+                <div class="controls-group">
+                    <label>3D Mode</label>
+                    <div class="mode-selector">
+                        <button type="button" class="mode-btn active" data-mode="parallax" title="Parallax Scene">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                                <rect x="5" y="7" width="14" height="10" rx="1"/>
+                                <rect x="8" y="10" width="8" height="4" rx="1"/>
+                            </svg>
+                            <span>Parallax</span>
+                        </button>
+                        <button type="button" class="mode-btn" data-mode="pointcloud" title="Point Cloud">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <circle cx="4" cy="4" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="4" r="2"/>
+                                <circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>
+                                <circle cx="4" cy="20" r="2"/><circle cx="12" cy="20" r="2"/><circle cx="20" cy="20" r="2"/>
+                            </svg>
+                            <span>Points</span>
+                        </button>
+                        <button type="button" class="mode-btn" data-mode="mesh" title="Mesh Surface">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <polygon points="2,20 12,4 22,20"/>
+                                <line x1="7" y1="12" x2="17" y2="12"/>
+                            </svg>
+                            <span>Mesh</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="parallax-options">
+                    <div class="controls-group">
+                        <label>Depth Layers</label>
+                        <input type="range" id="parallax-layers" min="3" max="8" value="5" step="1">
+                        <span class="range-value" id="parallax-layers-value">5</span>
+                    </div>
+                    <div class="controls-group">
+                        <label>Parallax Intensity</label>
+                        <input type="range" id="parallax-intensity" min="0.3" max="2.0" value="1.0" step="0.1">
+                        <span class="range-value" id="parallax-intensity-value">1.0</span>
+                    </div>
+                    <div class="controls-group">
+                        <label>Depth Scale</label>
+                        <input type="range" id="parallax-depth-scale" min="10" max="80" value="40">
+                        <span class="range-value" id="parallax-depth-scale-value">40</span>
+                    </div>
+                    <div class="controls-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="parallax-auto-rotate" checked>
+                            <span>Auto-Rotate Camera</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="pointcloud-options" class="hidden">
+                    <div class="controls-group">
+                        <label>Point Size</label>
+                        <input type="range" id="point-size" min="0.5" max="5" value="2" step="0.1">
+                        <span class="range-value" id="point-size-value">2.0</span>
+                    </div>
+                    <div class="controls-group">
+                        <label>Point Density</label>
+                        <select id="point-density">
+                            <option value="0.5">Sparse</option>
+                            <option value="1" selected>Normal</option>
+                            <option value="2">Dense</option>
+                            <option value="3">Ultra Dense</option>
+                        </select>
+                    </div>
+                    <div class="controls-group">
+                        <label>Depth Scale</label>
+                        <input type="range" id="depth-scale" min="5" max="60" value="30">
+                        <span class="range-value" id="depth-scale-value">30</span>
+                    </div>
+                    <div class="controls-group">
+                        <label>Render Style</label>
+                        <select id="render-style">
+                            <option value="glow" selected>Glowing Points</option>
+                            <option value="solid">Solid Points</option>
+                        </select>
+                    </div>
+                    <div class="controls-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="auto-rotate" checked>
+                            <span>Auto-Rotate</span>
+                        </label>
+                    </div>
+                    <div class="controls-group">
+                        <label>Rotation Speed</label>
+                        <input type="range" id="rotation-speed" min="0.1" max="1" value="0.3" step="0.05">
+                        <span class="range-value" id="rotation-speed-value">0.3</span>
+                    </div>
+                </div>
+
+                <div id="mesh-options" class="hidden">
+                    <div class="controls-group">
+                        <label>Depth Intensity</label>
+                        <input type="range" id="depth-intensity" min="1" max="50" value="20">
+                        <span class="range-value" id="depth-value">20</span>
+                    </div>
+                </div>
+
+                <div class="controls-group">
+                    <label>Resolution</label>
+                    <select id="mesh-resolution">
+                        <option value="64">Low (64x64)</option>
+                        <option value="128">Medium (128x128)</option>
+                        <option value="256" selected>High (256x256)</option>
+                    </select>
+                </div>
+                <button type="button" id="generate-from-image" class="btn-primary" disabled>Generate 3D Parallax Scene</button>
+            </div>
+
+            <div id="text-panel" class="panel">
+                <div class="ai-status" id="ai-status">
+                    <div class="ai-badge disconnected" id="ai-badge">
+                        <span class="ai-dot"></span>
+                        <span>AI: Offline</span>
+                    </div>
+                    <p class="ai-hint">Configure API key in Settings tab to enable AI-powered generation</p>
+                </div>
+                <div class="prompt-area">
+                    <textarea id="text-prompt" placeholder="Describe your world...&#10;&#10;Examples:&#10;• A futuristic city at night with neon lights&#10;• Dense forest with tall mountains&#10;• Tropical ocean with islands&#10;• Snowy mountain peaks at sunset&#10;• Deep space with asteroids&#10;&#10;With AI enabled, try detailed prompts:&#10;• A mystical foggy forest at dawn with glowing mushrooms&#10;• Cyberpunk city during a thunderstorm with purple neon"></textarea>
+                </div>
+                <div class="template-selector">
+                    <label>Base Template</label>
+                    <div class="template-grid">
+                        <button type="button" class="template-btn" data-template="auto" title="Auto-detect">
+                            <span class="template-icon">🔮</span>
+                            <span>Auto</span>
+                        </button>
+                        <button type="button" class="template-btn" data-template="city" title="City">
+                            <span class="template-icon">🏙️</span>
+                            <span>City</span>
+                        </button>
+                        <button type="button" class="template-btn" data-template="forest" title="Forest">
+                            <span class="template-icon">🌲</span>
+                            <span>Forest</span>
+                        </button>
+                        <button type="button" class="template-btn" data-template="ocean" title="Ocean">
+                            <span class="template-icon">🌊</span>
+                            <span>Ocean</span>
+                        </button>
+                        <button type="button" class="template-btn" data-template="mountain" title="Mountain">
+                            <span class="template-icon">🏔️</span>
+                            <span>Mountain</span>
+                        </button>
+                        <button type="button" class="template-btn" data-template="space" title="Space">
+                            <span class="template-icon">🚀</span>
+                            <span>Space</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="controls-group">
+                    <label>World Size</label>
+                    <select id="world-size">
+                        <option value="small">Small</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="large">Large</option>
+                    </select>
+                </div>
+                <div class="controls-group">
+                    <label>Object Density</label>
+                    <input type="range" id="density" min="1" max="10" value="5">
+                    <span class="range-value" id="density-value">5</span>
+                </div>
+                <button type="button" id="generate-from-text" class="btn-primary">Generate 3D World</button>
+            </div>
+
+            <div id="settings-panel" class="panel">
+                <div class="settings-section">
+                    <h3>AI API Configuration</h3>
+                    <p class="settings-description">Connect to an AI API to enable intelligent prompt interpretation for detailed 3D scene generation.</p>
+
+                    <div class="controls-group">
+                        <label>API Provider</label>
+                        <select id="api-provider">
+                            <option value="openai" selected>OpenAI (GPT-4o-mini)</option>
+                            <option value="anthropic">Anthropic (Claude)</option>
+                        </select>
+                    </div>
+
+                    <div class="controls-group" style="display:none">
+                        <label>API Key</label>
+                        <div class="input-with-toggle">
+                            <input type="password" id="api-key" placeholder="sk-..." autocomplete="off">
+                            <button type="button" id="toggle-key-visibility" class="btn-icon-small" title="Show/Hide">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="controls-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="enable-ai">
+                            <span>Enable AI-powered generation</span>
+                        </label>
+                    </div>
+
+                    <button type="button" id="test-api" class="btn-secondary">Test Connection</button>
+                    <div id="api-test-result" class="test-result hidden"></div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>How It Works</h3>
+                    <div class="info-cards">
+                        <div class="info-card">
+                            <div class="info-icon">🖼️</div>
+                            <div class="info-text">
+                                <strong>Image to 3D</strong>
+                                <p>AI depth estimation splits your image into parallax layers, creating an immersive 3D scene with real depth.</p>
+                            </div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-icon">✨</div>
+                            <div class="info-text">
+                                <strong>Text to 3D (AI)</strong>
+                                <p>Your prompt is sent to the AI which interprets it and generates detailed scene parameters — objects, lighting, weather, mood.</p>
+                            </div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-icon">🎮</div>
+                            <div class="info-text">
+                                <strong>Text to 3D (Local)</strong>
+                                <p>Without an API key, text prompts use keyword matching and procedural generation — still impressive, no API needed.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="viewer-controls">
+                <h3>Viewer Controls</h3>
+                <div class="control-row">
+                    <button type="button" id="btn-orbit" class="btn-small active" title="Orbit mode">Orbit</button>
+                    <button type="button" id="btn-fly" class="btn-small" title="Fly mode (WASD)">Fly</button>
+                    <button type="button" id="btn-reset" class="btn-small" title="Reset camera">Reset</button>
+                </div>
+                <div class="control-row">
+                    <button type="button" id="btn-fullscreen" class="btn-small">Fullscreen</button>
+                    <button type="button" id="btn-screenshot" class="btn-small">Screenshot</button>
+                </div>
+                <div class="controls-group">
+                    <label>Quality</label>
+                    <select id="quality">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div id="viewport">
+            <canvas id="three-canvas"></canvas>
+            <div id="loading-overlay" class="hidden">
+                <div class="loader">
+                    <div class="loader-ring"></div>
+                    <p id="loading-text">Generating 3D World...</p>
+                    <div class="loader-progress" id="loader-progress">
+                        <div class="loader-progress-bar" id="loader-progress-bar"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="info-overlay">
+                <span id="fps-counter">FPS: --</span>
+                <span id="vertex-count">Vertices: --</span>
+                <span id="mode-indicator">Mode: Parallax</span>
+            </div>
+        </div>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    <script src="js/config.js"></script>
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
